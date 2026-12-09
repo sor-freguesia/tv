@@ -1,8 +1,8 @@
 // ESTE É O ÚNICO ARQUIVO QUE VOCÊ PRECISA EDITAR.
 var CONFIG = {
 
-  // Chave da busca do YouTube (deixe as aspas). Sem ela, o resto funciona.
-  chaveYouTube: "",
+  // COLE A CHAVE DA BUSCA ENTRE AS ASPAS DA LINHA ABAIXO.
+  chaveYouTube: "AIzaSyBPS0EtbnfBQcn3G766MJDogdU_UtV1_TE",
 
   // Quantos segundos cada banner fica na tela.
   segundosPorBanner: 12,
@@ -11,7 +11,7 @@ var CONFIG = {
   // e escreva o nome dele em "imagem". Exemplo: imagem: "lojinha.jpg"
   banners: [
     { titulo: "Lojinha da School", texto: "Espaço para a sua oferta", imagem: "banner1.png" },
-    { titulo: "Camps", texto: "Espaço para datas e inscrições", imagem: "" },
+    { titulo: "Camps", texto: "Espaço para datas e inscrições", imagem: "banner2.png" },
     { titulo: "Novidades", texto: "Espaço para avisos e eventos", imagem: "" }
   ],
 
