@@ -3,205 +3,231 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Teste da TV</title>
+<title>TV da recepção</title>
 <style>
   * { box-sizing: border-box; }
-  body { margin: 0; padding: 16px; background: #111; color: #fff; font-family: Arial, sans-serif; font-size: 16px; }
-  h1 { font-size: 22px; margin: 0 0 12px; }
-  h2 { font-size: 17px; margin: 12px 0 6px; }
-  .colunas { display: flex; flex-wrap: wrap; align-items: flex-start; }
-  .esquerda { width: 640px; margin-right: 24px; }
-  .direita { width: 500px; }
-  #area-video, #banner { width: 640px; height: 360px; background: #000; }
-  #banner { display: none; background: #b3001b; text-align: center; padding-top: 140px; font-size: 36px; font-weight: bold; }
-  button { font-size: 18px; padding: 12px 16px; margin: 8px 8px 0 0; border: 4px solid #444; border-radius: 8px; background: #2a2a2a; color: #fff; }
-  button:focus, button:hover { border-color: #ffd400; background: #444; outline: none; }
-  li { margin-bottom: 3px; }
-  .ok { color: #4ade80; }
-  .falta { color: #aaa; }
-  #registro { font-family: monospace; font-size: 13px; background: #000; padding: 8px; height: 200px; overflow: hidden; }
-  #navegador { font-size: 12px; color: #bbb; word-break: break-all; }
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #111; color: #fff; font-family: Arial, sans-serif; }
+  #esquerda { position: absolute; left: 0; top: 0; width: 60vw; height: 100vh; }
+  #area-video { width: 60vw; height: 33.75vw; background: #000; }
+  #painel { padding: 1vw 1.2vw; }
+  #tocando { font-size: 1.4vw; height: 1.8vw; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: #ccc; }
+  button, input { font-size: 1.5vw; padding: 0.8vw 1.1vw; margin: 0.8vw 0.6vw 0 0; border: 3px solid #444; border-radius: 0.6vw; background: #2a2a2a; color: #fff; }
+  button:hover, button:focus, input:focus { border-color: #ffd400; outline: none; }
+  input { width: 27vw; background: #fff; color: #000; }
+  #direita { position: absolute; right: 0; top: 0; width: 40vw; height: 100vh; background: #1a1a1a; }
+  #banner { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 2vw; background: #b3001b; }
+  #banner img { max-width: 100%; max-height: 100%; }
+  #banner h2 { font-size: 4vw; margin: 0 0 1vw; }
+  #banner p { font-size: 2vw; margin: 0; }
+  #resultados { display: none; position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: #1a1a1a; padding: 1vw; overflow-y: auto; }
+  #resultados p { font-size: 1.4vw; margin: 0.8vw 0; }
+  .item { display: flex; align-items: center; width: 100%; text-align: left; margin: 0 0 0.6vw; padding: 0.5vw; font-size: 1.3vw; }
+  .item img { width: 9vw; margin-right: 1vw; }
 </style>
 </head>
 <body>
-<h1>Teste da TV da recepção</h1>
-<div class="colunas">
-  <div class="esquerda">
-    <div id="area-video"><div id="player"></div></div>
-    <div id="banner">BANNER DE TESTE</div>
+<div id="esquerda">
+  <div id="area-video"><div id="player"></div></div>
+  <div id="painel">
+    <div id="tocando">Aperte Play para começar</div>
     <div>
-      <button id="iniciar">1. Iniciar vídeo</button>
       <button id="anterior">Anterior</button>
       <button id="pausar">Play / Pause</button>
       <button id="proximo">Próximo</button>
-      <button id="testar-banner">Testar banner</button>
     </div>
-  </div>
-  <div class="direita">
-    <h2>Resultado (tire uma foto no final)</h2>
-    <ul id="resultado"></ul>
-    <h2>Registro (o mais recente em cima)</h2>
-    <div id="registro"></div>
-    <h2>Navegador da TV</h2>
-    <div id="navegador"></div>
+    <form id="busca">
+      <input id="termo" type="text" placeholder="Digite banda, música ou estilo" autocomplete="off">
+      <button type="button" id="buscar-musicas">Músicas</button>
+      <button type="button" id="buscar-playlists">Playlists</button>
+    </form>
+    <div id="fixas"></div>
   </div>
 </div>
+<div id="direita">
+  <div id="banner"></div>
+  <div id="resultados"></div>
+</div>
 
+<script src="config.js"></script>
 <script>
-// Vídeos usados só para o teste. O primeiro é bem curto de propósito.
-var VIDEOS = ['jNQXAC9IVRw', 'M7lc1UVf-VE', 'aqz-KE-bpKQ'];
-var atual = 0;
+// Usadas só enquanto não houver playlist escolhida.
+var EXEMPLOS = ['M7lc1UVf-VE', 'aqz-KE-bpKQ'];
 var player = null;
 var pronto = false;
-var emBanner = false;
-var veioDoBanner = false;
+var errosSeguidos = 0;
+var carregandoDesde = 0;
+var fecharSozinho = null;
 
-var itens = {
-  api: 'O YouTube carregou',
-  tocou: 'O vídeo tocou',
-  setas: 'As setas do controle chegam à página',
-  ok: 'O botão OK chega à página',
-  clique: 'Clique em um botão funcionou',
-  fim: 'A página percebeu o fim do vídeo',
-  volta: 'Depois do banner, o vídeo voltou sozinho'
-};
-var feitos = {};
+function el(id) { return document.getElementById(id); }
+function guardar(valor) { try { localStorage.setItem('ultima', JSON.stringify(valor)); } catch (e) {} }
+function lembrar() { try { return JSON.parse(localStorage.getItem('ultima')); } catch (e) { return null; } }
+function avisar(texto) { el('tocando').textContent = texto; }
 
-function desenhar() {
-  var html = '';
-  for (var chave in itens) {
-    html += '<li class="' + (feitos[chave] ? 'ok' : 'falta') + '">' +
-      (feitos[chave] ? 'SIM - ' : 'ainda não - ') + itens[chave] + '</li>';
-  }
-  document.getElementById('resultado').innerHTML = html;
-}
-
-function marcar(chave) { feitos[chave] = true; desenhar(); }
-
-function registrar(texto) {
-  var caixa = document.getElementById('registro');
-  var linha = document.createElement('div');
-  linha.textContent = new Date().toLocaleTimeString() + '  ' + texto;
-  caixa.insertBefore(linha, caixa.firstChild);
-  while (caixa.childNodes.length > 30) { caixa.removeChild(caixa.lastChild); }
-}
-
-function carregar(passo) {
-  if (!pronto) { registrar('O player ainda não está pronto'); return; }
-  atual = (atual + passo + VIDEOS.length) % VIDEOS.length;
-  player.loadVideoById(VIDEOS[atual]);
-}
-
+// ---------- Banners ----------
+var indiceBanner = 0;
 function mostrarBanner() {
-  if (emBanner) { return; }
-  emBanner = true;
-  if (pronto) { player.stopVideo(); }
-  document.getElementById('area-video').style.display = 'none';
-  document.getElementById('banner').style.display = 'block';
-  registrar('Banner na tela por 8 segundos');
-  setTimeout(function () {
-    document.getElementById('banner').style.display = 'none';
-    document.getElementById('area-video').style.display = 'block';
-    emBanner = false;
-    veioDoBanner = true;
-    carregar(1);
-  }, 8000);
+  var lista = CONFIG.banners;
+  if (!lista.length) { return; }
+  var b = lista[indiceBanner % lista.length];
+  var caixa = el('banner');
+  caixa.innerHTML = '';
+  function escrever() {
+    caixa.innerHTML = '';
+    var h = document.createElement('h2'); h.textContent = b.titulo || '';
+    var p = document.createElement('p'); p.textContent = b.texto || '';
+    caixa.appendChild(h); caixa.appendChild(p);
+  }
+  if (b.imagem) {
+    var img = document.createElement('img');
+    img.onerror = escrever;
+    img.src = b.imagem;
+    caixa.appendChild(img);
+  } else {
+    escrever();
+  }
+  indiceBanner++;
+}
+mostrarBanner();
+setInterval(mostrarBanner, (CONFIG.segundosPorBanner || 12) * 1000);
+
+// ---------- Música ----------
+// escolha = {lista: 'ID'} ou {videos: [...], inicio: 0}
+function opcoes(escolha) {
+  if (escolha.lista) { return { listType: 'playlist', list: escolha.lista }; }
+  return { playlist: escolha.videos, index: escolha.inicio || 0 };
+}
+function tocar(escolha, soPreparar) {
+  if (!pronto) { avisar('Aguarde, o YouTube ainda está carregando'); return; }
+  var o = opcoes(escolha);
+  var funcao = soPreparar ? 'cuePlaylist' : 'loadPlaylist';
+  if (o.list) { player[funcao](o); } else { player[funcao](o.playlist, o.index); }
+  guardar(escolha);
 }
 
 window.onYouTubeIframeAPIReady = function () {
-  marcar('api');
   player = new YT.Player('player', {
-    width: 640,
-    height: 360,
-    videoId: VIDEOS[0],
+    width: '100%',
+    height: '100%',
     playerVars: { controls: 0, disablekb: 1, rel: 0, playsinline: 1 },
     events: {
       onReady: function () {
         pronto = true;
         player.getIframe().setAttribute('tabindex', '-1');
-        registrar('Player pronto. Aperte "1. Iniciar vídeo"');
+        var fixa = CONFIG.playlists[0];
+        tocar(lembrar() || (fixa ? { lista: fixa.id } : { videos: EXEMPLOS }), true);
       },
       onStateChange: function (e) {
-        registrar('Estado do vídeo: ' + e.data);
+        carregandoDesde = e.data === YT.PlayerState.BUFFERING ? Date.now() : 0;
         if (e.data === YT.PlayerState.PLAYING) {
-          marcar('tocou');
-          if (veioDoBanner) { marcar('volta'); veioDoBanner = false; }
+          errosSeguidos = 0;
+          player.setLoop(true);
+          var dados = player.getVideoData ? player.getVideoData() : null;
+          avisar(dados && dados.title ? 'Tocando: ' + dados.title : 'Tocando');
         }
-        if (e.data === YT.PlayerState.ENDED) { marcar('fim'); mostrarBanner(); }
       },
-      onError: function (e) { registrar('ERRO do YouTube: ' + e.data); },
-      onAutoplayBlocked: function () { registrar('A TV BLOQUEOU o início automático'); }
+      onError: function () {
+        errosSeguidos++;
+        if (errosSeguidos > 10) { avisar('Não consegui tocar. Escolha outra música.'); return; }
+        avisar('Este vídeo não pode tocar aqui, pulando...');
+        setTimeout(function () { player.nextVideo(); }, 3000);
+      }
     }
   });
 };
 
-var botoes = document.getElementsByTagName('button');
-var foco = 0;
+// Se ficar carregando por 30 segundos, pula para o próximo.
+setInterval(function () {
+  if (pronto && carregandoDesde && Date.now() - carregandoDesde > 30000) {
+    carregandoDesde = 0;
+    player.nextVideo();
+  }
+}, 5000);
 
-function focar(i) {
-  foco = (i + botoes.length) % botoes.length;
-  botoes[foco].focus();
-}
-
-document.getElementById('iniciar').onclick = function () {
-  if (pronto && !emBanner) { player.playVideo(); }
-};
-document.getElementById('anterior').onclick = function () {
-  if (!emBanner) { carregar(-1); }
-};
-document.getElementById('proximo').onclick = function () {
-  if (!emBanner) { carregar(1); }
-};
-document.getElementById('pausar').onclick = function () {
-  if (!pronto || emBanner) { return; }
+el('anterior').onclick = function () { if (pronto) { player.previousVideo(); } };
+el('proximo').onclick = function () { if (pronto) { player.nextVideo(); } };
+el('pausar').onclick = function () {
+  if (!pronto) { return; }
   if (player.getPlayerState() === YT.PlayerState.PLAYING) { player.pauseVideo(); }
   else { player.playVideo(); }
 };
-document.getElementById('testar-banner').onclick = mostrarBanner;
 
-for (var i = 0; i < botoes.length; i++) {
-  (function (indice) {
-    botoes[indice].addEventListener('click', function (e) {
-      foco = indice;
-      if (e.detail > 0) { marcar('clique'); }
-      registrar('Botão acionado: ' + botoes[indice].textContent);
-    });
-  })(i);
-}
-
-document.addEventListener('keydown', function (e) {
-  registrar('Tecla: código ' + e.keyCode + ' (' + e.key + ')');
-  if (e.keyCode >= 37 && e.keyCode <= 40) {
-    e.preventDefault();
-    marcar('setas');
-    focar(foco + (e.keyCode === 37 || e.keyCode === 38 ? -1 : 1));
-  } else if (e.keyCode === 13) {
-    e.preventDefault();
-    marcar('ok');
-    botoes[foco].click();
-  }
+CONFIG.playlists.forEach(function (p) {
+  var botao = document.createElement('button');
+  botao.textContent = p.nome;
+  botao.onclick = function () { tocar({ lista: p.id }); };
+  el('fixas').appendChild(botao);
 });
 
-// Se o vídeo "roubar" o controle, devolve para os botões.
-setInterval(function () {
-  var ativo = document.activeElement;
-  if (ativo && ativo.tagName === 'IFRAME') {
-    registrar('O vídeo capturou o controle; devolvendo aos botões');
-    ativo.blur();
-    window.focus();
-    focar(foco);
-  }
-}, 1000);
+// ---------- Busca ----------
+function fecharResultados() {
+  el('resultados').style.display = 'none';
+  clearTimeout(fecharSozinho);
+}
+function abrirResultados(mensagem) {
+  var caixa = el('resultados');
+  caixa.innerHTML = '';
+  caixa.style.display = 'block';
+  var fechar = document.createElement('button');
+  fechar.textContent = 'Fechar';
+  fechar.onclick = fecharResultados;
+  var p = document.createElement('p');
+  p.textContent = mensagem;
+  caixa.appendChild(fechar);
+  caixa.appendChild(p);
+  clearTimeout(fecharSozinho);
+  fecharSozinho = setTimeout(fecharResultados, 90000);
+}
+function limparTitulo(t) {
+  return new DOMParser().parseFromString(t, 'text/html').body.textContent;
+}
+function buscar(tipo) {
+  var termo = el('termo').value.trim();
+  el('termo').blur();
+  if (!termo) { abrirResultados('Digite algo na caixa de busca primeiro.'); return; }
+  if (!CONFIG.chaveYouTube) { abrirResultados('A busca ainda não foi configurada (falta a chave no arquivo config.js).'); return; }
+  abrirResultados('Buscando...');
 
-document.getElementById('navegador').textContent =
-  navigator.userAgent + ' | tela ' + window.innerWidth + ' x ' + window.innerHeight;
+  var url = 'https://www.googleapis.com/youtube/v3/search?part=snippet&maxResults=8&safeSearch=strict' +
+    '&type=' + tipo + (tipo === 'video' ? '&videoEmbeddable=true' : '') +
+    '&q=' + encodeURIComponent(termo) + '&key=' + encodeURIComponent(CONFIG.chaveYouTube);
 
-desenhar();
-focar(0);
+  fetch(url).then(function (r) { return r.json(); }).then(function (dados) {
+    if (dados.error) {
+      var motivo = JSON.stringify(dados.error).indexOf('quota') >= 0 ?
+        'O limite de buscas de hoje acabou. Use os botões de playlist.' :
+        'A busca falhou: ' + dados.error.message;
+      abrirResultados(motivo);
+      return;
+    }
+    var itens = dados.items || [];
+    abrirResultados(itens.length ? 'Resultados do YouTube:' : 'Nada encontrado.');
+    var videos = itens.map(function (i) { return i.id.videoId; });
+    itens.forEach(function (item, posicao) {
+      var botao = document.createElement('button');
+      botao.className = 'item';
+      var img = document.createElement('img');
+      img.src = item.snippet.thumbnails.default.url;
+      var texto = document.createElement('span');
+      texto.textContent = limparTitulo(item.snippet.title) + ' (' + limparTitulo(item.snippet.channelTitle) + ')';
+      botao.appendChild(img);
+      botao.appendChild(texto);
+      botao.onclick = function () {
+        fecharResultados();
+        tocar(tipo === 'video' ? { videos: videos, inicio: posicao } : { lista: item.id.playlistId });
+      };
+      el('resultados').appendChild(botao);
+    });
+  }).catch(function () {
+    abrirResultados('Sem conexão com a busca. Tente de novo.');
+  });
+}
+el('buscar-musicas').onclick = function () { buscar('video'); };
+el('buscar-playlists').onclick = function () { buscar('playlist'); };
+el('busca').onsubmit = function (e) { e.preventDefault(); buscar('video'); };
 
 var script = document.createElement('script');
 script.src = 'https://www.youtube.com/iframe_api';
-script.onerror = function () { registrar('Não foi possível carregar o YouTube'); };
+script.onerror = function () { avisar('Sem conexão com o YouTube'); };
 document.body.appendChild(script);
 </script>
 </body>
