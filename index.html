@@ -65,6 +65,12 @@ var pronto = false;
 var errosSeguidos = 0;
 var carregandoDesde = 0;
 var fecharSozinho = null;
+var atual = null;
+var posicaoLista = 0;
+var posicaoVideo = 0;
+var tentativas = 0;
+var segundos = 0;
+var videoContado = '';
 
 function el(id) { return document.getElementById(id); }
 function guardar(valor) { try { localStorage.setItem('ultima', JSON.stringify(valor)); } catch (e) {} }
@@ -111,7 +117,28 @@ function tocar(escolha, soPreparar) {
   var o = opcoes(escolha);
   var funcao = soPreparar ? 'cuePlaylist' : 'loadPlaylist';
   if (o.list) { player[funcao](o); } else { player[funcao](o.playlist, o.index); }
+  atual = escolha;
+  posicaoLista = escolha.inicio || 0;
+  videoContado = '';
+  tentativas = 0;
   guardar(escolha);
+}
+
+// Se o player falhar (código 5), recarrega o mesmo vídeo de onde parou.
+function retomar() {
+  if (!atual) { return false; }
+  if (tentativas >= 3 || !posicaoVideo) { return false; }
+  tentativas++;
+  var o = opcoes(atual);
+  if (o.list) {
+    o.index = posicaoLista;
+    o.startSeconds = posicaoVideo;
+    player.loadPlaylist(o);
+  } else {
+    player.loadPlaylist(o.playlist, posicaoLista, posicaoVideo);
+  }
+  avisar('Falhou, tentando continuar (' + tentativas + ' de 3)...');
+  return true;
 }
 
 window.onYouTubeIframeAPIReady = function () {
@@ -138,6 +165,7 @@ window.onYouTubeIframeAPIReady = function () {
       onError: function (e) {
         el('erro').textContent = 'Último erro: código ' + e.data + ', após ' + segundos + ' s';
         segundos = 0;
+        if (e.data === 5 && retomar()) { return; }
         errosSeguidos++;
         if (errosSeguidos > 10) { avisar('Não consegui tocar. Escolha outra música.'); return; }
         avisar('Este vídeo não pode tocar aqui, pulando...');
@@ -148,14 +176,14 @@ window.onYouTubeIframeAPIReady = function () {
 };
 
 // Conta quantos segundos o vídeo atual tocou (para o aviso de erro).
-var segundos = 0;
-var videoContado = '';
 setInterval(function () {
   if (!pronto || !player.getPlayerState || player.getPlayerState() !== YT.PlayerState.PLAYING) { return; }
   var dados = player.getVideoData ? player.getVideoData() : null;
   var id = dados ? dados.video_id : '';
-  if (id !== videoContado) { videoContado = id; segundos = 0; }
+  if (id !== videoContado) { videoContado = id; segundos = 0; tentativas = 0; posicaoVideo = 0; }
   segundos++;
+  if (player.getCurrentTime) { posicaoVideo = Math.floor(player.getCurrentTime()); }
+  if (player.getPlaylistIndex && player.getPlaylistIndex() >= 0) { posicaoLista = player.getPlaylistIndex(); }
 }, 1000);
 
 // Se ficar carregando por 30 segundos, pula para o próximo.
