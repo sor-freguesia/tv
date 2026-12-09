@@ -15,10 +15,11 @@
   button:hover, button:focus, input:focus { border-color: #ffd400; outline: none; }
   input { width: 27vw; background: #fff; color: #000; }
   #direita { position: absolute; right: 0; top: 0; width: 40vw; height: 100vh; background: #1a1a1a; }
-  #banner { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 2vw; background: #b3001b; }
-  #banner img { max-width: 100%; max-height: 100%; }
-  #banner h2 { font-size: 4vw; margin: 0 0 1vw; }
-  #banner p { font-size: 2vw; margin: 0; }
+  #banner { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: #b3001b; }
+  #banner img { width: 100%; height: 100%; object-fit: contain; }
+  #banner.com-imagem { background: #111; }
+  #banner h2 { font-size: 4vw; margin: 0 2vw 1vw; }
+  #banner p { font-size: 2vw; margin: 0 2vw; }
   #resultados { display: none; position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: #1a1a1a; padding: 1vw; overflow-y: auto; }
   #resultados p { font-size: 1.4vw; margin: 0.8vw 0; }
   .item { display: flex; align-items: center; width: 100%; text-align: left; margin: 0 0 0.6vw; padding: 0.5vw; font-size: 1.3vw; }
@@ -71,7 +72,9 @@ function mostrarBanner() {
   var b = lista[indiceBanner % lista.length];
   var caixa = el('banner');
   caixa.innerHTML = '';
+  caixa.className = b.imagem ? 'com-imagem' : '';
   function escrever() {
+    caixa.className = '';
     caixa.innerHTML = '';
     var h = document.createElement('h2'); h.textContent = b.titulo || '';
     var p = document.createElement('p'); p.textContent = b.texto || '';
