@@ -20,9 +20,9 @@ var CONFIG = {
 
   // BARRA de baixo. Arte deitada: 1125 x 237 pixels.
 bannersBarra: [
-    { titulo: "School of Rock Freguesia do Ó", texto: "Espaço para avisos e eventos", imagem: "Banner_01_01.png" },
-    { titulo: "Segundo banner", texto: "Espaço para avisos e eventos", imagem: "Banner_01_02.png" },
-    { titulo: "Terceiro banner", texto: "Espaço para avisos e eventos", imagem: "Banner_01_03.png" }
+    { titulo: "School of Rock Freguesia do Ó", texto: "Espaço para avisos e eventos", imagem: "Banner_1_01.png" },
+    { titulo: "Segundo banner", texto: "Espaço para avisos e eventos", imagem: "Banner_1_02.png" },
+    { titulo: "Terceiro banner", texto: "Espaço para avisos e eventos", imagem: "Banner_1_03.png" }
   ],
   // Playlists fixas (viram botões). "id" é o que vem depois de "list=" no link.
   // Exemplo: { nome: "Rock clássico", id: "PLxxxxxxxx" },
