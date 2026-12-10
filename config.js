@@ -13,16 +13,17 @@ var CONFIG = {
   // Banner GRANDE, à direita. Arte em pé: 694 x 1005 pixels.
   // Para usar imagem, envie o arquivo ao GitHub e escreva o nome em "imagem".
   banners: [
-    { titulo: "Lojinha da School", texto: "Espaço para a sua oferta", imagem: "banner1.jpg" },
-    { titulo: "Camps", texto: "Espaço para datas e inscrições", imagem: "" },
-    { titulo: "Novidades", texto: "Espaço para avisos e eventos", imagem: "" }
+    { titulo: "Lojinha da School", texto: "Espaço para a sua oferta", imagem: "banner_lateral_01.png" },
+    { titulo: "Camps", texto: "Espaço para datas e inscrições", imagem: "banner_lateral_02.png" },
+    { titulo: "Novidades", texto: "Espaço para avisos e eventos", imagem: "banner_lateral_03.png" }
   ],
 
   // BARRA de baixo. Arte deitada: 1125 x 237 pixels.
-  bannersBarra: [
-    { titulo: "School of Rock Freguesia do Ó", texto: "Espaço para avisos e eventos", imagem: "" }
+bannersBarra: [
+    { titulo: "School of Rock Freguesia do Ó", texto: "Espaço para avisos e eventos", imagem: "Banner_01_01.png" },
+    { titulo: "Segundo banner", texto: "Espaço para avisos e eventos", imagem: "Banner_01_02.png" },
+    { titulo: "Terceiro banner", texto: "Espaço para avisos e eventos", imagem: "Banner_01_03.png" }
   ],
-
   // Playlists fixas (viram botões). "id" é o que vem depois de "list=" no link.
   // Exemplo: { nome: "Rock clássico", id: "PLxxxxxxxx" },
   playlists: [
