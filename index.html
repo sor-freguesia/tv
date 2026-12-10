@@ -49,7 +49,7 @@
       <button id="proximo" title="Próximo" aria-label="Próximo"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
       <button id="abrir-busca" title="Buscar música" aria-label="Buscar música"><svg viewBox="0 0 24 24"><path d="M10 3a7 7 0 1 0 4.2 12.6l5.1 5.1 1.4-1.4-5.1-5.1A7 7 0 0 0 10 3zm0 2a5 5 0 1 1 0 10 5 5 0 0 1 0-10z"/></svg></button>
       <button id="abrir-playlists" title="Playlists" aria-label="Playlists"><svg viewBox="0 0 24 24"><path d="M3 5h13v2H3zM3 10h13v2H3zM3 15h8v2H3zM15 14l7 4-7 4z"/></svg></button>
-      </div>
+    </div>
     <div id="tocando">Aperte Play para começar</div>
     <div id="erro"></div>
   </div>
@@ -304,7 +304,6 @@ function buscar(tipo) {
 }
 el('abrir-busca').onclick = function () { abrirResultados('Clique na caixa acima para digitar.'); };
 el('abrir-playlists').onclick = function () { abrirResultados(CONFIG.playlists.length ? 'Escolha uma playlist salva ou busque acima.' : 'Digite acima e clique em Playlists.'); };
-el('ir-teste').onclick = function () { location.href = 'teste.html'; };
 el('fechar').onclick = fecharResultados;
 el('termo').oninput = adiarFechamento;
 el('buscar-musicas').onclick = function () { buscar('video'); };
