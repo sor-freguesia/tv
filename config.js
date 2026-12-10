@@ -25,7 +25,7 @@ bannersBarra: [
     { titulo: "Terceiro banner", texto: "Espaço para avisos e eventos", imagem: "Banner_1_03.png" }
   ],
   // Playlists fixas (viram botões). "id" é o que vem depois de "list=" no link.
-  // Exemplo: { nome: "Rock 80's & 90's", id: "PL3485902CC4FB6C67" },
+  // Exemplo: { nome: "Rock 80's & 90	's", id: "PL3485902CC4FB6C67" },
   playlists: [
   ]
 };
