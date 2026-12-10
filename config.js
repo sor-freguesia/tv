@@ -20,9 +20,9 @@ banners: [
 
   // BARRA de baixo. Arte deitada: 1125 x 237 pixels.
 bannersBarra: [
-    { titulo: "School of Rock Freguesia do Ó", texto: "Espaço para avisos e eventos", imagem: "Banner_1_01.jpg" },
-    { titulo: "Segundo banner", texto: "Espaço para avisos e eventos", imagem: "Banner_1_02.jpg" },
-    { titulo: "Terceiro banner", texto: "Espaço para avisos e eventos", imagem: "Banner_1_03.jpg" }
+    { titulo: "School of Rock Freguesia do Ó", texto: "Espaço para avisos e eventos", imagem: "Banner_1_01.jpeg" },
+    { titulo: "Segundo banner", texto: "Espaço para avisos e eventos", imagem: "Banner_1_02.jpeg" },
+    { titulo: "Terceiro banner", texto: "Espaço para avisos e eventos", imagem: "Banner_1_03.jpeg" }
   ],
   // Playlists fixas (viram botões). "id" é o que vem depois de "list=" no link.
   // Exemplo: { nome: "Rock 80's & 90	's", id: "PL3485902CC4FB6C67" },
