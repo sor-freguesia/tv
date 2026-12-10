@@ -7,12 +7,20 @@ var CONFIG = {
   // Quantos segundos cada banner fica na tela.
   segundosPorBanner: 12,
 
-  // Banners. Para usar uma imagem, envie o arquivo para o GitHub
-  // e escreva o nome dele em "imagem". Exemplo: imagem: "lojinha.jpg"
+  // Cor de fundo: "preto" ou "vermelho".
+  tema: "preto",
+
+  // Banner GRANDE, à direita. Arte em pé: 694 x 1005 pixels.
+  // Para usar imagem, envie o arquivo ao GitHub e escreva o nome em "imagem".
   banners: [
-    { titulo: "Lojinha da School", texto: "Espaço para a sua oferta", imagem: "banner1.png" },
-    { titulo: "Camps", texto: "Espaço para datas e inscrições", imagem: "banner2.png" },
+    { titulo: "Lojinha da School", texto: "Espaço para a sua oferta", imagem: "banner1.jpg" },
+    { titulo: "Camps", texto: "Espaço para datas e inscrições", imagem: "" },
     { titulo: "Novidades", texto: "Espaço para avisos e eventos", imagem: "" }
+  ],
+
+  // BARRA de baixo. Arte deitada: 1125 x 237 pixels.
+  bannersBarra: [
+    { titulo: "School of Rock Freguesia do Ó", texto: "Espaço para avisos e eventos", imagem: "" }
   ],
 
   // Playlists fixas (viram botões). "id" é o que vem depois de "list=" no link.

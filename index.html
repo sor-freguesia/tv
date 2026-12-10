@@ -5,46 +5,58 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TV da recepção</title>
 <style>
+  /* Medidas tiradas do desenho de 1920 x 1080 (1vw = 19,2 px). */
+  :root { --fundo: #0e0e10; --caixa: #1b1b1f; --moldura: #cf2434; --texto: #fff; }
+  body.vermelho { --fundo: #cf2434; --caixa: #141416; --moldura: #0e0e10; }
   * { box-sizing: border-box; }
-  html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #111; color: #fff; font-family: Arial, sans-serif; }
-  /* A imagem ocupa a tela inteira; o YouTube e os botões ficam por cima, no canto. */
-  #banner { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: #b3001b; padding-left: 58vw; }
-  #banner img { width: 100%; height: 100%; object-fit: contain; }
-  #banner.com-imagem { background: #111; padding-left: 0; }
-  #banner h2 { font-size: 3.5vw; margin: 0 2vw 1vw; }
-  #banner p { font-size: 2vw; margin: 0 2vw; }
-  #esquerda { position: absolute; left: 0; top: 0; width: 58vw; }
-  #area-video { width: 58vw; height: 32.625vw; background: #000; }
-  #painel { padding: 0.2vw 1vw 0.9vw; background: rgba(0,0,0,0.82); border-radius: 0 0 1.5vw 0; }
-  .linha { display: flex; align-items: center; }
-  #tocando { flex: 1; min-width: 0; margin-top: 0.7vw; font-size: 1.2vw; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: #ccc; }
-  button, input { font-size: 1.4vw; padding: 0.7vw 1vw; margin: 0.7vw 0.6vw 0 0; border: 3px solid #444; border-radius: 0.6vw; background: #2a2a2a; color: #fff; }
-  button:hover, button:focus, input:focus { border-color: #ffd400; outline: none; }
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: var(--fundo); color: var(--texto); font-family: Arial, sans-serif; }
+  .caixa { position: absolute; overflow: hidden; background: var(--caixa); border-radius: 1.6vw; }
+  #moldura { position: absolute; left: 2.03vw; top: 1.98vw; width: 58.6vw; height: 33.43vw; padding: 0.52vw; background: var(--moldura); border-radius: 1.2vw; }
+  #area-video { width: 57.56vw; height: 32.39vw; background: #000; }
+  #controles { position: absolute; left: 2.03vw; top: 36vw; width: 58.6vw; display: flex; flex-direction: column; align-items: center; }
+  #grupo { display: inline-flex; flex-direction: column; }
+  #botoes { display: flex; }
+  #botoes button { width: 6.4vw; height: 2.9vw; margin: 0 0.45vw; padding: 0; border-radius: 1.5vw; display: flex; align-items: center; justify-content: center; }
+  svg { width: 1.6vw; height: 1.6vw; fill: currentColor; pointer-events: none; }
+  #pausar .icone-pause, #pausar.tocando .icone-play { display: none; }
+  #pausar.tocando .icone-pause { display: block; }
+  #tocando { width: 0; min-width: 100%; margin: 0.45vw 0 0; padding: 0 0.9vw; font-size: 1.15vw; font-weight: bold; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  #erro { width: 0; min-width: 100%; padding: 0 0.9vw; font-size: 0.8vw; color: #ffd400; }
+  button, input { font-size: 1.2vw; padding: 0.6vw 0.9vw; border: 0.15vw solid #4a4a50; border-radius: 0.6vw; background: #1b1b1f; color: #fff; }
+  button:hover, button:focus, input:focus { border-color: #ffd400; background: #34343a; outline: none; }
+  #banner-barra { left: 2.03vw; top: 41.98vw; width: 58.6vw; height: 12.34vw; }
+  #banner { left: 61.67vw; top: 1.98vw; width: 36.15vw; height: 52.34vw; }
+  .anuncio { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .anuncio img { width: 100%; height: 100%; object-fit: contain; }
+  .anuncio h2 { font-size: 2.8vw; margin: 0 1.5vw 0.6vw; }
+  .anuncio p { font-size: 1.5vw; margin: 0 1.5vw; }
+  #resultados { display: none; left: 61.67vw; top: 1.98vw; width: 36.15vw; height: 52.34vw; padding: 1vw; overflow-y: auto; background: #141416; }
+  #resultados p { font-size: 1.3vw; margin: 0.8vw 0; }
+  #resultados form button, #fixas button { margin: 0.6vw 0.5vw 0 0; }
   input { width: 100%; margin: 0; background: #fff; color: #000; }
-  #erro { margin-top: 0.4vw; font-size: 1vw; color: #ffd400; }
-  #resultados { display: none; position: absolute; left: 58vw; top: 0; width: 42vw; height: 100%; background: rgba(0,0,0,0.92); padding: 1vw; overflow-y: auto; }
-  #resultados p { font-size: 1.4vw; margin: 0.8vw 0; }
-  .item { display: flex; align-items: center; width: 100%; text-align: left; margin: 0 0 0.6vw; padding: 0.5vw; font-size: 1.3vw; }
-  .item img { width: 9vw; margin-right: 1vw; }
+  input:focus { background: #fff; }
+  .item { display: flex; align-items: center; width: 100%; text-align: left; margin: 0 0 0.6vw; padding: 0.5vw; font-size: 1.2vw; }
+  .item img { width: 8vw; margin-right: 1vw; }
 </style>
 </head>
 <body>
-<div id="banner"></div>
-<div id="esquerda">
-  <div id="area-video"><div id="player"></div></div>
-  <div id="painel">
-    <div class="linha">
-      <button id="anterior">Anterior</button>
-      <button id="pausar">Play / Pause</button>
-      <button id="proximo">Próximo</button>
-      <div id="tocando">Aperte Play para começar</div>
+<div id="moldura"><div id="area-video"><div id="player"></div></div></div>
+<div id="controles">
+  <div id="grupo">
+    <div id="botoes">
+      <button id="anterior" title="Anterior" aria-label="Anterior"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+      <button id="pausar" title="Tocar ou pausar" aria-label="Tocar ou pausar"><svg class="icone-play" viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg><svg class="icone-pause" viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
+      <button id="proximo" title="Próximo" aria-label="Próximo"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+      <button id="abrir-busca" title="Buscar música" aria-label="Buscar música"><svg viewBox="0 0 24 24"><path d="M10 3a7 7 0 1 0 4.2 12.6l5.1 5.1 1.4-1.4-5.1-5.1A7 7 0 0 0 10 3zm0 2a5 5 0 1 1 0 10 5 5 0 0 1 0-10z"/></svg></button>
+      <button id="abrir-playlists" title="Playlists" aria-label="Playlists"><svg viewBox="0 0 24 24"><path d="M3 5h13v2H3zM3 10h13v2H3zM3 15h8v2H3zM15 14l7 4-7 4z"/></svg></button>
     </div>
-    <button type="button" id="abrir-busca">Buscar música</button>
+    <div id="tocando">Aperte Play para começar</div>
     <div id="erro"></div>
-    <div id="fixas"></div>
   </div>
 </div>
-<div id="resultados">
+<div id="banner-barra" class="caixa anuncio"></div>
+<div id="banner" class="caixa anuncio"></div>
+<div id="resultados" class="caixa">
   <form id="busca">
     <input id="termo" type="text" placeholder="Digite banda, música ou estilo" autocomplete="off">
     <div>
@@ -53,6 +65,7 @@
       <button type="button" id="fechar">Fechar</button>
     </div>
   </form>
+  <div id="fixas"></div>
   <div id="lista"></div>
 </div>
 
@@ -78,33 +91,33 @@ function lembrar() { try { return JSON.parse(localStorage.getItem('ultima')); } 
 function avisar(texto) { el('tocando').textContent = texto; }
 
 // ---------- Banners ----------
-var indiceBanner = 0;
-function mostrarBanner() {
-  var lista = CONFIG.banners;
-  if (!lista.length) { return; }
-  var b = lista[indiceBanner % lista.length];
-  var caixa = el('banner');
-  caixa.innerHTML = '';
-  caixa.className = b.imagem ? 'com-imagem' : '';
-  function escrever() {
-    caixa.className = '';
+if (CONFIG.tema === 'vermelho') { document.body.className = 'vermelho'; }
+
+function girarBanners(id, lista) {
+  var caixa = el(id);
+  var indice = 0;
+  function mostrar() {
+    if (!lista.length) { return; }
+    var b = lista[indice % lista.length];
+    indice++;
+    function escrever() {
+      caixa.innerHTML = '';
+      var h = document.createElement('h2'); h.textContent = b.titulo || '';
+      var p = document.createElement('p'); p.textContent = b.texto || '';
+      caixa.appendChild(h); caixa.appendChild(p);
+    }
+    if (!b.imagem) { escrever(); return; }
     caixa.innerHTML = '';
-    var h = document.createElement('h2'); h.textContent = b.titulo || '';
-    var p = document.createElement('p'); p.textContent = b.texto || '';
-    caixa.appendChild(h); caixa.appendChild(p);
-  }
-  if (b.imagem) {
     var img = document.createElement('img');
     img.onerror = escrever;
     img.src = b.imagem;
     caixa.appendChild(img);
-  } else {
-    escrever();
   }
-  indiceBanner++;
+  mostrar();
+  setInterval(mostrar, (CONFIG.segundosPorBanner || 12) * 1000);
 }
-mostrarBanner();
-setInterval(mostrarBanner, (CONFIG.segundosPorBanner || 12) * 1000);
+girarBanners('banner', CONFIG.banners || []);
+girarBanners('banner-barra', CONFIG.bannersBarra || [{ titulo: 'School of Rock Freguesia do Ó', texto: 'Espaço para avisos e eventos' }]);
 
 // ---------- Música ----------
 // escolha = {lista: 'ID'} ou {videos: [...], inicio: 0}
@@ -155,6 +168,7 @@ window.onYouTubeIframeAPIReady = function () {
       },
       onStateChange: function (e) {
         carregandoDesde = e.data === YT.PlayerState.BUFFERING ? Date.now() : 0;
+        el('pausar').className = e.data === YT.PlayerState.PLAYING ? 'tocando' : '';
         if (e.data === YT.PlayerState.PLAYING) {
           errosSeguidos = 0;
           player.setLoop(true);
@@ -205,7 +219,7 @@ el('pausar').onclick = function () {
 CONFIG.playlists.forEach(function (p) {
   var botao = document.createElement('button');
   botao.textContent = p.nome;
-  botao.onclick = function () { tocar({ lista: p.id }); };
+  botao.onclick = function () { fecharResultados(); tocar({ lista: p.id }); };
   el('fixas').appendChild(botao);
 });
 
@@ -272,6 +286,7 @@ function buscar(tipo) {
   });
 }
 el('abrir-busca').onclick = function () { abrirResultados('Clique na caixa acima para digitar.'); };
+el('abrir-playlists').onclick = function () { abrirResultados(CONFIG.playlists.length ? 'Escolha uma playlist salva ou busque acima.' : 'Digite acima e clique em Playlists.'); };
 el('fechar').onclick = fecharResultados;
 el('termo').oninput = adiarFechamento;
 el('buscar-musicas').onclick = function () { buscar('video'); };
