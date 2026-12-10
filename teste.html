@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TV da recepção (TESTE)</title>
+<style>
+  /* Medidas tiradas do desenho de 1920 x 1080 (1vw = 19,2 px). */
+  :root { --fundo: #0e0e10; --caixa: #1b1b1f; --moldura: #cf2434; --texto: #fff; }
+  body.vermelho { --fundo: #cf2434; --caixa: #141416; --moldura: #0e0e10; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: var(--fundo); color: var(--texto); font-family: Arial, sans-serif; }
+  .caixa { position: absolute; overflow: hidden; background: var(--caixa); border-radius: 1.6vw; }
+  #moldura { position: absolute; left: 2.03vw; top: 1.98vw; width: 58.6vw; height: 33.43vw; padding: 0.52vw; background: var(--moldura); border-radius: 1.2vw; }
+  #area-video { width: 57.56vw; height: 32.39vw; background: #000; position: relative; overflow: hidden; }
+  #player { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+  #controles { position: absolute; left: 2.03vw; top: 36vw; width: 58.6vw; display: flex; flex-direction: column; align-items: center; }
+  #grupo { display: inline-flex; flex-direction: column; }
+  #botoes { display: flex; }
+  #botoes button { width: 6.4vw; height: 2.1vw; margin: 0 0.45vw; padding: 0; border-radius: 1.5vw; display: flex; align-items: center; justify-content: center; }
+  svg { width: 1.25vw; height: 1.25vw; fill: currentColor; pointer-events: none; }
+  #pausar .icone-pause, #pausar.tocando .icone-play { display: none; }
+  #pausar.tocando .icone-pause { display: block; }
+  #tocando { width: 0; min-width: 100%; margin: 0.45vw 0 0; padding: 0 0.9vw; font-size: 1.15vw; font-weight: bold; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  #erro { width: 0; min-width: 100%; padding: 0 0.9vw; font-size: 0.8vw; color: #ffd400; }
+  button, input { font-size: 1.2vw; padding: 0.6vw 0.9vw; border: 0.15vw solid #4a4a50; border-radius: 0.6vw; background: #1b1b1f; color: #fff; }
+  button:hover, button:focus, input:focus { border-color: #ffd400; background: #34343a; outline: none; }
+  #painel-qualidade { display: none; position: absolute; left: 2.03vw; top: 38.5vw; z-index: 5; background: #141416; padding: 0.8vw; border-radius: 1vw; }
+  #painel-qualidade button { margin: 0 0.3vw; }
+  #banner-barra { left: 2.03vw; top: 40.9vw; width: 58.6vw; height: 13.42vw; }
+  #banner { left: 61.67vw; top: 1.98vw; width: 36.15vw; height: 52.34vw; }
+  .anuncio { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .anuncio img { width: 100%; height: 100%; object-fit: contain; }
+  .anuncio h2 { font-size: 2.8vw; margin: 0 1.5vw 0.6vw; }
+  .anuncio p { font-size: 1.5vw; margin: 0 1.5vw; }
+  #resultados { display: none; left: 61.67vw; top: 1.98vw; width: 36.15vw; height: 52.34vw; padding: 1vw; overflow-y: auto; background: #141416; }
+  #resultados p { font-size: 1.3vw; margin: 0.8vw 0; }
+  #resultados form button, #fixas button { margin: 0.6vw 0.5vw 0 0; }
+  input { width: 100%; margin: 0; background: #fff; color: #000; }
+  input:focus { background: #fff; }
+  .item { display: flex; align-items: center; width: 100%; text-align: left; margin: 0 0 0.6vw; padding: 0.5vw; font-size: 1.2vw; }
+  .item img { width: 8vw; margin-right: 1vw; }
+</style>
+</head>
+<body>
+<div id="moldura"><div id="area-video"><div id="player"></div></div></div>
+<div id="controles">
+  <div id="grupo">
+    <div id="botoes">
+      <button id="anterior" title="Anterior" aria-label="Anterior"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+      <button id="pausar" title="Tocar ou pausar" aria-label="Tocar ou pausar"><svg class="icone-play" viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg><svg class="icone-pause" viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
+      <button id="proximo" title="Próximo" aria-label="Próximo"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+      <button id="abrir-busca" title="Buscar música" aria-label="Buscar música"><svg viewBox="0 0 24 24"><path d="M10 3a7 7 0 1 0 4.2 12.6l5.1 5.1 1.4-1.4-5.1-5.1A7 7 0 0 0 10 3zm0 2a5 5 0 1 1 0 10 5 5 0 0 1 0-10z"/></svg></button>
+      <button id="abrir-playlists" title="Playlists" aria-label="Playlists"><svg viewBox="0 0 24 24"><path d="M3 5h13v2H3zM3 10h13v2H3zM3 15h8v2H3zM15 14l7 4-7 4z"/></svg></button>
+      <button id="abrir-qualidade" title="Qualidade" aria-label="Qualidade"><svg viewBox="0 0 24 24"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.6 7.6 0 0 0-1.7-1L15 3h-4l-.4 2.6a7.6 7.6 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7.5 7.5 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.6 7.6 0 0 0 1.7 1L11 21h4l.4-2.6a7.6 7.6 0 0 0 1.7-1l2.4 1 2-3.4zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg></button>
+      <button id="voltar" title="Voltar à versão principal" aria-label="Voltar à versão principal">Voltar</button>
+    </div>
+    <div id="tocando">Aperte Play para começar</div>
+    <div id="erro"></div>
+  </div>
+</div>
+<div id="painel-qualidade">
+  <button data-q="144">144p</button><button data-q="240">240p</button>
+  <button data-q="360">360p</button><button data-q="480">480p</button>
+  <button data-q="720">720p</button>
+</div>
+<div id="banner-barra" class="caixa anuncio"></div>
+<div id="banner" class="caixa anuncio"></div>
+<div id="resultados" class="caixa">
+  <form id="busca">
+    <input id="termo" type="text" placeholder="Digite banda, música ou estilo" autocomplete="off">
+    <div>
+      <button type="button" id="buscar-musicas">Músicas</button>
+      <button type="button" id="buscar-playlists">Playlists</button>
+      <button type="button" id="fechar">Fechar</button>
+    </div>
+  </form>
+  <div id="fixas"></div>
+  <div id="lista"></div>
+</div>
+
+<script src="config.js"></script>
+<script>
+// Usadas só enquanto não houver playlist escolhida.
+var EXEMPLOS = ['M7lc1UVf-VE', 'aqz-KE-bpKQ'];
+var player = null;
+var pronto = false;
+var errosSeguidos = 0;
+var carregandoDesde = 0;
+var fecharSozinho = null;
+var atual = null;
+var posicaoLista = 0;
+var posicaoVideo = 0;
+var tentativas = 0;
+var segundos = 0;
+var videoContado = '';
+
+function el(id) { return document.getElementById(id); }
+function guardar(valor) { try { localStorage.setItem('ultima', JSON.stringify(valor)); } catch (e) {} }
+function lembrar() { try { return JSON.parse(localStorage.getItem('ultima')); } catch (e) { return null; } }
+function avisar(texto) { el('tocando').textContent = texto; }
+
+// ---------- Banners ----------
+if (CONFIG.tema === 'vermelho') { document.body.className = 'vermelho'; }
+
+function girarBanners(id, lista) {
+  var caixa = el(id);
+  var indice = 0;
+  function mostrar() {
+    if (!lista.length) { return; }
+    var b = lista[indice % lista.length];
+    indice++;
+    function escrever() {
+      caixa.innerHTML = '';
+      var h = document.createElement('h2'); h.textContent = b.titulo || '';
+      var p = document.createElement('p'); p.textContent = b.texto || '';
+      caixa.appendChild(h); caixa.appendChild(p);
+    }
+    if (!b.imagem) { escrever(); return; }
+    caixa.innerHTML = '';
+    var img = document.createElement('img');
+    img.onerror = escrever;
+    img.src = b.imagem;
+    caixa.appendChild(img);
+  }
+  mostrar();
+  setInterval(mostrar, (CONFIG.segundosPorBanner || 12) * 1000);
+}
+girarBanners('banner', CONFIG.banners || []);
+girarBanners('banner-barra', CONFIG.bannersBarra || [{ titulo: 'School of Rock Freguesia do Ó', texto: 'Espaço para avisos e eventos' }]);
+
+// ---------- Música ----------
+// escolha = {lista: 'ID'} ou {videos: [...], inicio: 0}
+function opcoes(escolha) {
+  if (escolha.lista) { return { listType: 'playlist', list: escolha.lista }; }
+  return { playlist: escolha.videos, index: escolha.inicio || 0 };
+}
+function tocar(escolha, soPreparar) {
+  if (!pronto) { avisar('Aguarde, o YouTube ainda está carregando'); return; }
+  var o = opcoes(escolha);
+  var funcao = soPreparar ? 'cuePlaylist' : 'loadPlaylist';
+  if (o.list) { player[funcao](o); } else { player[funcao](o.playlist, o.index); }
+  atual = escolha;
+  posicaoLista = escolha.inicio || 0;
+  videoContado = '';
+  tentativas = 0;
+  guardar(escolha);
+}
+
+// Se o player falhar (código 5), recarrega o mesmo vídeo de onde parou.
+function retomar() {
+  if (!atual) { return false; }
+  if (tentativas >= 3 || !posicaoVideo) { return false; }
+  tentativas++;
+  var o = opcoes(atual);
+  if (o.list) {
+    o.index = posicaoLista;
+    o.startSeconds = posicaoVideo;
+    player.loadPlaylist(o);
+  } else {
+    player.loadPlaylist(o.playlist, posicaoLista, posicaoVideo);
+  }
+  avisar('Falhou, tentando continuar (' + tentativas + ' de 3)...');
+  return true;
+}
+
+// ---------- Qualidade ----------
+// O YouTube escolhe a qualidade pelo tamanho do player. Criamos o player
+// pequeno (ex.: 256x144) e ampliamos com CSS para preencher a moldura.
+var TAMANHOS = { 144: [256, 144], 240: [426, 240], 360: [640, 360], 480: [854, 480], 720: [1280, 720] };
+var qualidade = 360;
+try { qualidade = Number(localStorage.getItem('qualidade')) || 360; } catch (e) {}
+
+function aplicarQualidade(q) {
+  qualidade = q;
+  try { localStorage.setItem('qualidade', q); } catch (e) {}
+  var t = TAMANHOS[q] || TAMANHOS[360];
+  var f = el('player');
+  f.style.width = t[0] + 'px';
+  f.style.height = t[1] + 'px';
+  f.style.transform = 'scale(' + (el('area-video').clientWidth / t[0]) + ')';
+}
+window.onresize = function () { aplicarQualidade(qualidade); };
+
+el('abrir-qualidade').onclick = function () {
+  var p = el('painel-qualidade');
+  p.style.display = p.style.display === 'block' ? 'none' : 'block';
+};
+Array.prototype.forEach.call(document.querySelectorAll('#painel-qualidade button'), function (b) {
+  b.onclick = function () {
+    aplicarQualidade(Number(b.getAttribute('data-q')));
+    el('painel-qualidade').style.display = 'none';
+  };
+});
+
+window.onYouTubeIframeAPIReady = function () {
+  player = new YT.Player('player', {
+    width: '100%',
+    height: '100%',
+    playerVars: { controls: 0, disablekb: 1, rel: 0, playsinline: 1, origin: location.origin },
+    events: {
+      onReady: function () {
+        pronto = true;
+        aplicarQualidade(qualidade);
+        player.getIframe().setAttribute('tabindex', '-1');
+        var fixa = CONFIG.playlists[0];
+        tocar(lembrar() || (fixa ? { lista: fixa.id } : { videos: EXEMPLOS }), true);
+      },
+      onStateChange: function (e) {
+        carregandoDesde = e.data === YT.PlayerState.BUFFERING ? Date.now() : 0;
+        el('pausar').className = e.data === YT.PlayerState.PLAYING ? 'tocando' : '';
+        if (e.data === YT.PlayerState.PLAYING) {
+          errosSeguidos = 0;
+          player.setLoop(true);
+          var dados = player.getVideoData ? player.getVideoData() : null;
+          avisar(dados && dados.title ? 'Tocando: ' + dados.title : 'Tocando');
+        }
+      },
+      onError: function (e) {
+        el('erro').textContent = 'Último erro: código ' + e.data + ', após ' + segundos + ' s';
+        segundos = 0;
+        if (e.data === 5 && retomar()) { return; }
+        errosSeguidos++;
+        if (errosSeguidos > 10) { avisar('Não consegui tocar. Escolha outra música.'); return; }
+        avisar('Este vídeo não pode tocar aqui, pulando...');
+        setTimeout(function () { player.nextVideo(); }, 3000);
+      }
+    }
+  });
+};
+
+// Conta quantos segundos o vídeo atual tocou (para o aviso de erro).
+setInterval(function () {
+  if (!pronto || !player.getPlayerState || player.getPlayerState() !== YT.PlayerState.PLAYING) { return; }
+  var dados = player.getVideoData ? player.getVideoData() : null;
+  var id = dados ? dados.video_id : '';
+  if (id !== videoContado) { videoContado = id; segundos = 0; tentativas = 0; posicaoVideo = 0; }
+  segundos++;
+  if (player.getCurrentTime) { posicaoVideo = Math.floor(player.getCurrentTime()); }
+  if (player.getPlaylistIndex && player.getPlaylistIndex() >= 0) { posicaoLista = player.getPlaylistIndex(); }
+}, 1000);
+
+// Se ficar carregando por 30 segundos, pula para o próximo.
+setInterval(function () {
+  if (pronto && carregandoDesde && Date.now() - carregandoDesde > 30000) {
+    carregandoDesde = 0;
+    player.nextVideo();
+  }
+}, 5000);
+
+el('anterior').onclick = function () { if (pronto) { player.previousVideo(); } };
+el('proximo').onclick = function () { if (pronto) { player.nextVideo(); } };
+el('pausar').onclick = function () {
+  if (!pronto) { return; }
+  if (player.getPlayerState() === YT.PlayerState.PLAYING) { player.pauseVideo(); }
+  else { player.playVideo(); }
+};
+
+CONFIG.playlists.forEach(function (p) {
+  var botao = document.createElement('button');
+  botao.textContent = p.nome;
+  botao.onclick = function () { fecharResultados(); tocar({ lista: p.id }); };
+  el('fixas').appendChild(botao);
+});
+
+// ---------- Busca ----------
+function fecharResultados() {
+  el('resultados').style.display = 'none';
+  clearTimeout(fecharSozinho);
+}
+function adiarFechamento() {
+  clearTimeout(fecharSozinho);
+  fecharSozinho = setTimeout(fecharResultados, 180000);
+}
+function abrirResultados(mensagem) {
+  el('resultados').style.display = 'block';
+  var caixa = el('lista');
+  caixa.innerHTML = '';
+  var p = document.createElement('p');
+  p.textContent = mensagem;
+  caixa.appendChild(p);
+  adiarFechamento();
+}
+function limparTitulo(t) {
+  return new DOMParser().parseFromString(t, 'text/html').body.textContent;
+}
+function buscar(tipo) {
+  var termo = el('termo').value.trim();
+  el('termo').blur();
+  if (!termo) { abrirResultados('Digite algo na caixa de busca primeiro.'); return; }
+  if (!CONFIG.chaveYouTube) { abrirResultados('A busca ainda não foi configurada (falta a chave no arquivo config.js).'); return; }
+  abrirResultados('Buscando...');
+
+  var url = 'https://www.googleapis.com/youtube/v3/search?part=snippet&maxResults=8&safeSearch=strict' +
+    '&type=' + tipo + (tipo === 'video' ? '&videoEmbeddable=true' : '') +
+    '&q=' + encodeURIComponent(termo) + '&key=' + encodeURIComponent(CONFIG.chaveYouTube);
+
+  fetch(url).then(function (r) { return r.json(); }).then(function (dados) {
+    if (dados.error) {
+      var motivo = JSON.stringify(dados.error).indexOf('quota') >= 0 ?
+        'O limite de buscas de hoje acabou. Use os botões de playlist.' :
+        'A busca falhou: ' + dados.error.message;
+      abrirResultados(motivo);
+      return;
+    }
+    var itens = dados.items || [];
+    abrirResultados(itens.length ? 'Resultados do YouTube:' : 'Nada encontrado.');
+    var videos = itens.map(function (i) { return i.id.videoId; });
+    itens.forEach(function (item, posicao) {
+      var botao = document.createElement('button');
+      botao.className = 'item';
+      var img = document.createElement('img');
+      img.src = item.snippet.thumbnails.default.url;
+      var texto = document.createElement('span');
+      texto.textContent = limparTitulo(item.snippet.title) + ' (' + limparTitulo(item.snippet.channelTitle) + ')';
+      botao.appendChild(img);
+      botao.appendChild(texto);
+      botao.onclick = function () {
+        fecharResultados();
+        tocar(tipo === 'video' ? { videos: videos, inicio: posicao } : { lista: item.id.playlistId });
+      };
+      el('lista').appendChild(botao);
+    });
+  }).catch(function () {
+    abrirResultados('Sem conexão com a busca. Tente de novo.');
+  });
+}
+el('abrir-busca').onclick = function () { abrirResultados('Clique na caixa acima para digitar.'); };
+el('abrir-playlists').onclick = function () { abrirResultados(CONFIG.playlists.length ? 'Escolha uma playlist salva ou busque acima.' : 'Digite acima e clique em Playlists.'); };
+el('voltar').onclick = function () { location.href = 'index.html'; };
+el('fechar').onclick = fecharResultados;
+el('termo').oninput = adiarFechamento;
+el('buscar-musicas').onclick = function () { buscar('video'); };
+el('buscar-playlists').onclick = function () { buscar('playlist'); };
+el('busca').onsubmit = function (e) { e.preventDefault(); buscar('video'); };
+
+var script = document.createElement('script');
+script.src = 'https://www.youtube.com/iframe_api';
+script.onerror = function () { avisar('Sem conexão com o YouTube'); };
+document.body.appendChild(script);
+</script>
+</body>
+</html>
