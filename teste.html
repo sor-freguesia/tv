@@ -103,7 +103,7 @@ function avisar(texto) { el('tocando').textContent = texto; }
 // ---------- Banners ----------
 if (CONFIG.tema === 'vermelho') { document.body.className = 'vermelho'; }
 
-function girarBanners(id, lista) {
+function girarBanners(id, lista, ajuste) {
   var caixa = el(id);
   var indice = 0;
   function mostrar() {
@@ -116,18 +116,35 @@ function girarBanners(id, lista) {
       var p = document.createElement('p'); p.textContent = b.texto || '';
       caixa.appendChild(h); caixa.appendChild(p);
     }
-    if (!b.imagem) { escrever(); return; }
-    caixa.innerHTML = '';
-    var img = document.createElement('img');
-    img.onerror = escrever;
-    img.src = b.imagem;
-    caixa.appendChild(img);
+    function mostrarImagem() {
+      if (!b.imagem) { escrever(); return; }
+      caixa.innerHTML = '';
+      var img = document.createElement('img');
+      img.style.objectFit = ajuste;
+      img.onerror = escrever;
+      img.src = b.imagem;
+      caixa.appendChild(img);
+    }
+    if (b.video) {
+      caixa.innerHTML = '';
+      var v = document.createElement('video');
+      v.muted = true; v.loop = true; v.autoplay = true; v.playsInline = true;
+      v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
+      v.style.width = '100%'; v.style.height = '100%'; v.style.objectFit = ajuste;
+      v.onerror = mostrarImagem;
+      v.src = b.video;
+      caixa.appendChild(v);
+      var promessa = v.play();
+      if (promessa && promessa.catch) { promessa.catch(mostrarImagem); }
+    } else {
+      mostrarImagem();
+    }
+    setTimeout(mostrar, (b.segundos || CONFIG.segundosPorBanner || 12) * 1000);
   }
   mostrar();
-  setInterval(mostrar, (CONFIG.segundosPorBanner || 12) * 1000);
 }
-girarBanners('banner', CONFIG.banners || []);
-girarBanners('banner-barra', CONFIG.bannersBarra || [{ titulo: 'School of Rock Freguesia do Ó', texto: 'Espaço para avisos e eventos' }]);
+girarBanners('banner', CONFIG.banners || [], 'cover');
+girarBanners('banner-barra', CONFIG.bannersBarra || [{ titulo: 'School of Rock Freguesia do Ó', texto: 'Espaço para avisos e eventos' }], 'contain');
 
 // ---------- Música ----------
 // escolha = {lista: 'ID'} ou {videos: [...], inicio: 0}
