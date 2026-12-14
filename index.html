@@ -27,6 +27,9 @@
   #banner-barra { left: 2.03vw; top: 40.9vw; width: 58.6vw; height: 13.42vw; }
   #banner { left: 61.67vw; top: 1.98vw; width: 36.15vw; height: 52.34vw; }
   .anuncio { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .slide { position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.6s; }
+  .slide.ativo { opacity: 1; }
+  .slide.texto { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
   .anuncio img { width: 100%; height: 100%; object-fit: contain; }
   .anuncio h2 { font-size: 2.8vw; margin: 0 1.5vw 0.6vw; }
   .anuncio p { font-size: 1.5vw; margin: 0 1.5vw; }
@@ -93,48 +96,44 @@ function avisar(texto) { el('tocando').textContent = texto; }
 // ---------- Banners ----------
 if (CONFIG.tema === 'vermelho') { document.body.className = 'vermelho'; }
 
-function girarBanners(id, lista, ajuste) {
+function girarBanners(id, lista) {
   var caixa = el(id);
-  var indice = 0;
-  function mostrar() {
-    if (!lista.length) { return; }
-    var b = lista[indice % lista.length];
-    indice++;
+  var slides = [];
+  var indice = -1;
+  caixa.innerHTML = '';
+  // Cria TODOS os banners de uma vez: as imagens baixam só uma vez e ficam prontas.
+  lista.forEach(function (b) {
+    var slide = document.createElement('div');
+    slide.className = 'slide';
     function escrever() {
-      caixa.innerHTML = '';
+      slide.innerHTML = '';
+      slide.className = 'slide texto' + (slide.className.indexOf('ativo') >= 0 ? ' ativo' : '');
       var h = document.createElement('h2'); h.textContent = b.titulo || '';
       var p = document.createElement('p'); p.textContent = b.texto || '';
-      caixa.appendChild(h); caixa.appendChild(p);
+      slide.appendChild(h); slide.appendChild(p);
     }
-    function mostrarImagem() {
-      if (!b.imagem) { escrever(); return; }
-      caixa.innerHTML = '';
+    if (b.imagem) {
       var img = document.createElement('img');
-      img.style.objectFit = ajuste;
       img.onerror = escrever;
       img.src = b.imagem;
-      caixa.appendChild(img);
-    }
-    if (b.video) {
-      caixa.innerHTML = '';
-      var v = document.createElement('video');
-      v.muted = true; v.loop = true; v.autoplay = true; v.playsInline = true;
-      v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
-      v.style.width = '100%'; v.style.height = '100%'; v.style.objectFit = ajuste;
-      v.onerror = mostrarImagem;
-      v.src = b.video;
-      caixa.appendChild(v);
-      var promessa = v.play();
-      if (promessa && promessa.catch) { promessa.catch(mostrarImagem); }
+      slide.appendChild(img);
     } else {
-      mostrarImagem();
+      escrever();
     }
-    setTimeout(mostrar, (b.segundos || CONFIG.segundosPorBanner || 12) * 1000);
+    caixa.appendChild(slide);
+    slides.push(slide);
+  });
+  function mostrar() {
+    if (!slides.length) { return; }
+    if (indice >= 0) { slides[indice].className = slides[indice].className.replace(' ativo', ''); }
+    indice = (indice + 1) % slides.length;
+    slides[indice].className += ' ativo';
   }
   mostrar();
+  if (slides.length > 1) { setInterval(mostrar, (CONFIG.segundosPorBanner || 12) * 1000); }
 }
-girarBanners('banner', CONFIG.banners || [], 'cover');
-girarBanners('banner-barra', CONFIG.bannersBarra || [{ titulo: 'School of Rock Freguesia do Ó', texto: 'Espaço para avisos e eventos' }], 'contain');
+girarBanners('banner', CONFIG.banners || []);
+girarBanners('banner-barra', CONFIG.bannersBarra || [{ titulo: 'School of Rock Freguesia do Ó', texto: 'Espaço para avisos e eventos' }]);
 
 // ---------- Música ----------
 // escolha = {lista: 'ID'} ou {videos: [...], inicio: 0}
