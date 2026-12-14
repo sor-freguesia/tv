@@ -5,7 +5,7 @@ var CONFIG = {
   chaveYouTube: "AIzaSyBPS0EtbnfBQcn3G766MJDogdU_UtV1_TE",
 
   // Quantos segundos cada banner fica na tela.
-  segundosPorBanner: 12,
+  segundosPorBanner: 22,
 
   // Cor de fundo: "preto" ou "vermelho".
   tema: "preto",
