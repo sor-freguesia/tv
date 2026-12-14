@@ -14,8 +14,9 @@ var CONFIG = {
   // Para usar imagem, envie o arquivo ao GitHub e escreva o nome em "imagem".
 banners: [
   { titulo: "Camps", texto: "Inscrições abertas", imagem: "banner_lateral_01.gif" },
-  { titulo: "Lojinha da School", texto: "Espaço para a sua oferta", imagem: "banner_lateral_02.gif" },
-  { titulo: "Novidades", texto: "Espaço para avisos e eventos", imagem: "banner_lateral_03.gif" }
+  { titulo: "Lojinha da School", texto: "Espaço para a sua oferta", imagem: "banner_lateral_03.gif" },
+  { titulo: "Novidades", texto: "Espaço para avisos e eventos", imagem: "lojinha_promo_01.jpeg" },
+  { titulo: "Novidades", texto: "Espaço para avisos e eventos", imagem: "lojinha_10_de_desconto.jpeg" }
 ],
 
   // BARRA de baixo. Arte deitada: 1125 x 237 pixels.
