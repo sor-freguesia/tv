@@ -23,7 +23,7 @@ banners: [
 bannersBarra: [
     { titulo: "School of Rock Freguesia do Ó", texto: "Espaço para avisos e eventos", imagem: "Banner_1_01.png" },
     { titulo: "Segundo banner", texto: "Espaço para avisos e eventos", imagem: "Banner_1_02.png" },
-    //{ titulo: "Terceiro banner", texto: "Espaço para avisos e eventos", imagem: "Banner_1_03.png" }
+    { titulo: "Terceiro banner", texto: "Espaço para avisos e eventos", imagem: "Lojinhas novidades.png" }
   ],
   // Playlists fixas (viram botões). "id" é o que vem depois de "list=" no link.
   Exemplo: { nome: "Rock 80's & 90	's", id: "PL3485902CC4FB6C67" },
